@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   qualify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -21,31 +21,30 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.100'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '26'
+      - name: Build the Playground tooling
+        run: dotnet build eng/Playground.Tooling -c Release -p:RestoreLockedMode=true
+      - name: Check shared case catalogue and archive digests
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- check-catalogue
+      - name: Read the FsAssay producer pin
+        id: producer
+        run: |
+          revision="$(dotnet run --no-build --project eng/Playground.Tooling -c Release -- producer-revision)"
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: CanonFlow-Assay/FSharpAssay
-          ref: 5b36c80d70fa75d6cc91c6243b3cd4777052d00a
+          ref: ${{ steps.producer.outputs.revision }}
           path: .producer
       - name: Verify import provenance
-        run: python3 eng/provenance.py
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- provenance
       - name: Prepare isolated packaged consumer
-        run: python3 eng/prepare.py --engine .producer
-      - name: Qualify all active F# projects, DB, HTTP and FsAssay
-        run: python3 eng/qualify.py --output artifacts/qualification
-      - name: Execute all retained Jest client suites
-        run: python3 eng/clients.py --output artifacts/clients
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- prepare --engine .producer
+      - name: Qualify active F# projects, PostgreSQL on rootless Podman, HTTP and FsAssay
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- qualify --output artifacts/qualification
       - name: Execute isolated mutation probes
-        run: python3 eng/mutations.py --output artifacts/mutations
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- mutations --output artifacts/mutations
       - name: Check final source integrity
-        run: |
-          python3 eng/provenance.py
-          test -z "$(git status --porcelain)"
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- check-source
       - uses: actions/upload-artifact@v4
         if: always()
         with:

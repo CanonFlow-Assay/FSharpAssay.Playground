@@ -6,8 +6,8 @@ Its 17 routing cases are registered with FsAssay as required tests. The reducer
 requests context for missing, stale or empty evidence and routes failed baselines,
 invalid candidates, killed candidates and survivors separately.
 
-Run `python3 eng/mutations.py --output artifacts/mutations` after the Release
-build. The wallet harness compares unchanged weak and expanded test selections
+Run `dotnet run --project eng/Playground.Tooling -c Release -- mutations --output artifacts/mutations`
+after the Release build. The wallet harness compares unchanged weak and expanded test selections
 against six isolated candidates. `decision.json` is emitted from the native F#
 reducer using the executed counts. Four killed candidates need no investigation,
 the wording survivor requests review, and the compiler-invalid candidate asks for

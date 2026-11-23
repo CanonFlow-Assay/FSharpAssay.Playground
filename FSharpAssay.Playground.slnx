@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="eng/Playground.Tooling/Playground.Tooling.fsproj" />
   <Project Path="samples/10-enterprise/airline-core/src/Domain/AirlineCore.Domain/AirlineCore.Domain.fsproj" />
   <Project Path="samples/10-enterprise/airline-core/tests/airline_core.Tests/airline_core.Tests.fsproj" />
   <Project Path="samples/10-enterprise/arangetram-adversaries/arangetram-adversaries/tests/arangetram.Tests/arangetram.Tests.fsproj" />
@@ -34,4 +35,6 @@
   <Project Path="tests/Patterns.Tests/Patterns.Tests.fsproj" />
   <Project Path="tests/Playground.Acceptance/Playground.Acceptance.fsproj" />
   <Project Path="tests/Wallet.Tests/Wallet.Tests.fsproj" />
+  <Project Path="samples/native-parity/Parity.Domain/Parity.Domain.fsproj" />
+  <Project Path="tests/Parity.Tests/Parity.Tests.fsproj" />
 </Solution>

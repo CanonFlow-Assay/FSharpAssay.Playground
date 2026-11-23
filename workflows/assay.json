@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/CanonFlow-Assay/FSharpAssay",
-  "revision": "5b36c80d70fa75d6cc91c6243b3cd4777052d00a",
+  "revision": "f71f74d94aefaeec69c3e3f224f628504190b255",
   "package": "FsAssay.Cli",
   "version": "1.0.4",
   "sdk": "11.0.100",

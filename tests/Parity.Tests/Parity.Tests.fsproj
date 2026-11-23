@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <EnableExpectoTestingPlatformIntegration>true</EnableExpectoTestingPlatformIntegration>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <TestingPlatformCaptureOutput>false</TestingPlatformCaptureOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Fixtures.fs" />
+    <Compile Include="SagaCases.fs" />
+    <Compile Include="Program.fs" />
+    <None Include="../../cross-playground/native-cases.json" Link="native-cases.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../samples/native-parity/Parity.Domain/Parity.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/airline-core/src/Domain/AirlineCore.Domain/AirlineCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/banking-core/src/Domain/BankingCore.Domain/BankingCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/gatepass-core/src/Domain/GatepassCore.Domain/GatepassCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/hospital-core/src/Domain/HospitalCore.Domain/HospitalCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/trading-core/src/Domain/TradingCore.Domain/TradingCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/urbanclub-core/src/Domain/UrbanclubCore.Domain/UrbanclubCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/webuy-core/src/Domain/WebuyCore.Domain/WebuyCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/wecar-core/src/Domain/WecarCore.Domain/WecarCore.Domain.fsproj" />
+    <ProjectReference Include="../../samples/10-enterprise/src/FintechWallet.Domain/FintechWallet.Domain.fsproj" />
+    <ProjectReference Include="../../samples/20-functional-patterns/Patterns.Domain/Patterns.Domain.fsproj" />
+    <ProjectReference Include="../../samples/40-wallet/Wallet.Domain/Wallet.Domain.fsproj" />
+    <ProjectReference Include="../../samples/50-decision-assist/DecisionAssist.Domain/DecisionAssist.Domain.fsproj" />
+    <PackageReference Include="Expecto" Version="11.1.0" />
+    <PackageReference Include="YoloDev.Expecto.TestSdk" Version="0.16.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.3.0" />
+  </ItemGroup>
+</Project>

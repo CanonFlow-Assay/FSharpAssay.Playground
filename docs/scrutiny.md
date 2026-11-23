@@ -13,7 +13,7 @@ boundaries. It also makes contradictions observable across those boundaries.
 | Foundation FSharpAssay.Playground `5e1b6f56e467496acdc572d5d0d0e2a1eae679ba` | Retain all 32 tracked files under `historical/legacy-playground`. Its old configuration and external project paths cannot drive the current tool. |
 | Original generated reports and `PROOF.md` | Retain as historical artifacts. A “CERTIFIED” label and enum-generator tests do not establish behavioral equivalence. |
 | Existing dogfood/Compose scripts | Retain without executing them. They assume sibling generators, fixed ports and external state. The new harness owns disposable containers. |
-| Original Next.js frontend | Retain, outside the active qualification scope. Its dependencies and application behavior have not been qualified for deployment. |
+| Original TypeScript clients and Next.js frontend | Retain client sources and test files with their import hashes. The active F# qualification covers the registered .NET suites. |
 
 `import-manifest.json` records original bytes and revisions. `migration-changes.json`
 records current bytes and adaptations for all 592 imported files. No upstream
@@ -50,11 +50,11 @@ general proof of all possible concurrent schedules or a complete data lifecycle.
 
 | Capability | F# implementation |
 |---|---|
-| Broad sample inventory | All imported F# projects plus eleven added projects. All 35 active projects target .NET 11, with a separate inventory for loose files. |
+| Broad sample inventory | All imported F# projects plus thirteen sample and test projects and the tooling project. All 38 target .NET 11, with a separate inventory for loose files. |
 | Functional design and pattern guidance | Private smart constructors, DUs, accumulated validation, function capabilities, audit as data, units of measure, recursive data, event folds and active patterns. See `samples/20-functional-patterns`. |
 | Bounded effects and resilience | Bounded channel, fixed worker count, ordered outputs, linked cancellation and observed worker failure. Four async acceptance cases; final result storage still grows with output size. |
 | Real PostgreSQL/HTTP workflow | New wallet sample with domain validation, parameterized SQL, atomic debits, replay intent checks, transactional outbox, loopback HTTP, authorization and bounded input. 22 executed acceptance cases. |
-| Requirements change and mutation evidence | Frozen red acceptance results, retained legacy tests, isolated limit/amount/replay/wire mutations, disclosed survivor and invalid mutation. See `eng/mutations.py`. |
+| Requirements change and mutation evidence | Frozen red acceptance results, retained legacy tests, isolated limit/amount/replay/wire mutations, disclosed survivor and invalid mutation. See `eng/Playground.Tooling/Mutations.fs`. |
 | Independent package consumer | Build the pinned FsAssay checkout, install its archive into isolated cache/tool paths, record archive SHA and producer revision. No engine ProjectReference. |
 | Receipts and readable evidence | Canonical receipt, native assessment, SARIF, Markdown, HTML and per-required-suite TRX from the actual packaged tool. |
 | Decision Assist and providers | Typed offline F# advice over actual wallet mutation results. Jev remains a separate opt-in adapter in the C# playground. |

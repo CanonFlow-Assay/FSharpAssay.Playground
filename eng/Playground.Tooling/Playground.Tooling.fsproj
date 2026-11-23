@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ProcessRunner.fs" />
+    <Compile Include="Workspace.fs" />
+    <Compile Include="Package.fs" />
+    <Compile Include="Postgres.fs" />
+    <Compile Include="Qualification.fs" />
+    <Compile Include="Mutations.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

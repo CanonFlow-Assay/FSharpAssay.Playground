@@ -12,8 +12,13 @@ module Quantity =
 type Order = private { Customer: string; Quantity: Quantity }
 module Order =
     let create customer quantity =
-        let errors = [ if String.IsNullOrWhiteSpace customer then EmptyCustomer; if Result.isError (Quantity.create quantity) then InvalidQuantity ]
-        match errors, Quantity.create quantity with
+        let validatedQuantity = Quantity.create quantity
+        let errors =
+            [ if String.IsNullOrWhiteSpace customer then
+                  EmptyCustomer
+              if Result.isError validatedQuantity then
+                  InvalidQuantity ]
+        match errors, validatedQuantity with
         | [], Ok q -> Ok {Customer=customer.Trim();Quantity=q}
         | _, _ -> Error errors
 
