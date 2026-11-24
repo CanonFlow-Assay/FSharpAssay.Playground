@@ -83,3 +83,11 @@ Reviewed adaptations are in [the migration ledger](docs/migration-changes.json).
 See [the retrospective](docs/retrospective.md) for the lessons and follow-up limits.
 
 Apache-2.0; source attribution is retained in `NOTICE`.
+
+## Estate evidence
+
+Prepare the locally packaged producer at the revision in
+`workflows/assay.json`. The estate reads the package-bound `verify` receipt
+from the existing `qualify` lane. Use `source-coverage.json` for the
+dispositions of tracked files outside the loaded project scope and the
+separate `mutations` lane for wallet controls.
