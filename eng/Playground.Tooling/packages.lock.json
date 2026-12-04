@@ -2,6 +2,15 @@
   "version": 1,
   "dependencies": {
     "net11.0": {
+      "FSharp.Compiler.Service": {
+        "type": "Direct",
+        "requested": "[43.13.404, )",
+        "resolved": "43.13.404",
+        "contentHash": "7IzyvbV1GpCY2co8gebO1U7DGtjGQh0sXPSMeSHEujlFIKPKmZ1FpBzaB37K/1DXfkoWOxreylpf7F0RPQcgZA==",
+        "dependencies": {
+          "FSharp.Core": "[10.1.404]"
+        }
+      },
       "FSharp.Core": {
         "type": "Direct",
         "requested": "[11.0.101, )",

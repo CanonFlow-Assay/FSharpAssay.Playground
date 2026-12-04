@@ -136,8 +136,6 @@ let private patternPrice (args: JsonElement) =
         errors |> List.map (function Playground.Patterns.EmptyCustomer -> "EmptyCustomer" | Playground.Patterns.InvalidQuantity -> "InvalidQuantity")
         |> String.concat ","
 
-type private WalletOperation = { Wallet: string; Amount: decimal; Outcome: Playground.Wallet.Outcome }
-
 let private wallet (args: JsonElement) =
     let opening = args[0].GetDecimal()
     let limit = args[1].GetDecimal()
@@ -146,28 +144,40 @@ let private wallet (args: JsonElement) =
         | Playground.Wallet.InsufficientFunds _ -> "insufficient-funds"
         | Playground.Wallet.Conflict _ -> "conflict"
 
-    // In-memory specification of the persisted debit/replay decision.
-    let apply (balance, operations, outputs) (operation: JsonElement) =
+    let apply (state: Playground.Wallet.WalletState, expectedBalance, expectedOps: Map<string, string * decimal * string>, outputs) (operation: JsonElement) =
         let walletId = text operation[0]
-        let append response = balance, operations, response :: outputs
-        match Playground.Wallet.Debit.create limit (text operation[1]) (operation[2].GetDecimal()) with
-        | Error Playground.Wallet.InvalidReference -> append "invalid-reference"
-        | Error Playground.Wallet.InvalidAmount -> append "invalid-amount"
-        | Error Playground.Wallet.Precision -> append "precision"
-        | Error Playground.Wallet.LimitExceeded -> append "limit-exceeded"
-        | Ok debit ->
-            let id, amount = Playground.Wallet.Debit.reference debit, Playground.Wallet.Debit.amount debit
-            match Map.tryFind id operations with
-            | Some saved when saved.Wallet = walletId && saved.Amount = amount -> append (render saved.Outcome)
-            | Some _ -> append (render (Playground.Wallet.Conflict id))
-            | None ->
-                let remaining, outcome =
-                    if walletId = "wallet" && balance >= amount then balance - amount, Playground.Wallet.Accepted(id, balance - amount)
-                    else balance, Playground.Wallet.InsufficientFunds id
-                let saved = { Wallet = walletId; Amount = amount; Outcome = outcome }
-                remaining, Map.add id saved operations, render outcome :: outputs
+        let rawReference = text operation[1]
+        let amount = operation[2].GetDecimal()
+        let appendUnchanged response =
+            Expect.equal (Playground.Wallet.Wallet.balanceOf "wallet" state) expectedBalance "rejected debit leaves balance unchanged"
+            Expect.equal state.Operations.Count expectedOps.Count "rejected debit records no operation"
+            state, expectedBalance, expectedOps, response :: outputs
 
-    let _, _, results = args[2].EnumerateArray() |> Seq.fold apply (opening, Map.empty, [])
+        match Playground.Wallet.Debit.create limit rawReference amount with
+        | Error Playground.Wallet.InvalidReference -> appendUnchanged "invalid-reference"
+        | Error Playground.Wallet.InvalidAmount -> appendUnchanged "invalid-amount"
+        | Error Playground.Wallet.Precision -> appendUnchanged "precision"
+        | Error Playground.Wallet.LimitExceeded -> appendUnchanged "limit-exceeded"
+        | Ok debit ->
+            let normalizedId = rawReference.Trim()
+            let nextState, outcome = Playground.Wallet.Wallet.apply state walletId debit
+            let rendered = render outcome
+            let nextExpectedBalance, nextExpectedOps =
+                match Map.tryFind normalizedId expectedOps with
+                | None ->
+                    let bal = if walletId = "wallet" && expectedBalance >= amount then expectedBalance - amount else expectedBalance
+                    bal, Map.add normalizedId (walletId, amount, rendered) expectedOps
+                | Some (priorWallet, priorAmount, priorRendered) when priorWallet = walletId && priorAmount = amount ->
+                    Expect.equal rendered priorRendered "idempotent replay outcome"
+                    expectedBalance, expectedOps
+                | Some _ ->
+                    Expect.equal rendered "conflict" "conflicting replay intent"
+                    expectedBalance, expectedOps
+            Expect.equal (Playground.Wallet.Wallet.balanceOf "wallet" nextState) nextExpectedBalance "state balance matches independent expectation"
+            Expect.equal nextState.Operations.Count nextExpectedOps.Count "operation count matches independent expectation"
+            nextState, nextExpectedBalance, nextExpectedOps, rendered :: outputs
+
+    let _, _, _, results = args[2].EnumerateArray() |> Seq.fold apply (Playground.Wallet.Wallet.start "wallet" opening, opening, Map.empty, [])
     results |> List.rev |> String.concat ","
 
 let private evaluate sample (args: JsonElement) =
@@ -237,4 +247,5 @@ let tests =
                     let expected = text (specimen.GetProperty "expected")
                     testCase id (fun () -> Expect.equal (evaluate name input) expected (name + "/" + id))
             ]
+        WalletRequirementsTests.tests
     ]

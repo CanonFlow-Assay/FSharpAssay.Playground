@@ -12,6 +12,7 @@ let private usage =
   prepare --engine <checkout>
   qualify --output <new-directory> [--development]
   mutations --output <new-directory>
+  dogfood --output <new-directory> [--paired-csharp <checkout>] [--development]
   check-source"""
 
 [<EntryPoint>]
@@ -41,6 +42,20 @@ let main arguments =
             0
         | [ "mutations"; "--output"; path ] ->
             Mutations.runAll context path
+            0
+        | [ "dogfood"; "--output"; path ] ->
+            Dogfood.runAll context path None false
+            0
+        | [ "dogfood"; "--output"; path; "--development" ]
+        | [ "dogfood"; "--development"; "--output"; path ] ->
+            Dogfood.runAll context path None true
+            0
+        | [ "dogfood"; "--output"; path; "--paired-csharp"; cs ] ->
+            Dogfood.runAll context path (Some cs) false
+            0
+        | [ "dogfood"; "--output"; path; "--paired-csharp"; cs; "--development" ]
+        | [ "dogfood"; "--output"; path; "--development"; "--paired-csharp"; cs ] ->
+            Dogfood.runAll context path (Some cs) true
             0
         | [ "check-source" ] ->
             Workspace.provenance root false

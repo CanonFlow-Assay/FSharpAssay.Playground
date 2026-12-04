@@ -10,8 +10,10 @@
   <ItemGroup>
     <Compile Include="Fixtures.fs" />
     <Compile Include="SagaCases.fs" />
+    <Compile Include="WalletRequirementsTests.fs" />
     <Compile Include="Program.fs" />
     <None Include="../../cross-playground/native-cases.json" Link="native-cases.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="coverlet.mtp.appsettings.json" CopyToOutputDirectory="Always" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../samples/native-parity/Parity.Domain/Parity.Domain.fsproj" />
@@ -28,8 +30,10 @@
     <ProjectReference Include="../../samples/40-wallet/Wallet.Domain/Wallet.Domain.fsproj" />
     <ProjectReference Include="../../samples/50-decision-assist/DecisionAssist.Domain/DecisionAssist.Domain.fsproj" />
     <PackageReference Include="Expecto" Version="11.1.0" />
+    <PackageReference Include="FsCheck" Version="2.16.6" />
     <PackageReference Include="YoloDev.Expecto.TestSdk" Version="0.16.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.3.0" />
+    <PackageReference Include="coverlet.MTP" Version="10.1.0" />
   </ItemGroup>
 </Project>

@@ -13,17 +13,17 @@ open Playground.Wallet
 open Playground.Wallet.Adapter
 
 let value = function Ok x -> x | Error e -> failwithf "fixture error %A" e
-let store () =
+let storeWith (openingBalance: decimal) =
     let connection=Environment.GetEnvironmentVariable("FSPLAYGROUND_POSTGRES")
     if String.IsNullOrWhiteSpace connection then failwith "real PostgreSQL fixture is required; no test is skipped"
     let result=Store(connection)
-    result.Reset(10m)
+    result.Reset(openingBalance)
     result
+let store () = storeWith 10m
 let debit reference amount = Debit.create 1000m reference amount |> value
 let execute (store: Store) reference amount = store.Debit("a",debit reference amount,CancellationToken.None)
 
-let request token body = async {
-    let database=store()
+let requestAgainst (database: Store) token methodName route body = async {
     use reservation=new TcpListener(IPAddress.Loopback,0)
     reservation.Start()
     let port=(reservation.LocalEndpoint :?> IPEndPoint).Port
@@ -34,14 +34,20 @@ let request token body = async {
     use timeout=new CancellationTokenSource(TimeSpan.FromSeconds 10.)
     let serving=Http.serveOnce listener database "fixture-token" 1000m timeout.Token
     use client=new HttpClient(Timeout=TimeSpan.FromSeconds 5.)
-    use message=new HttpRequestMessage(HttpMethod.Post,sprintf "http://127.0.0.1:%d/debit" port)
+    use message=new HttpRequestMessage(HttpMethod(methodName),sprintf "http://127.0.0.1:%d%s" port route)
     if token then message.Headers.Add("Authorization","Bearer fixture-token")
-    message.Content<-new StringContent(body,Encoding.UTF8,"application/json")
+    if not (isNull body) then
+        message.Content<-new StringContent(body,Encoding.UTF8,"application/json")
     let! response=client.SendAsync(message,timeout.Token) |> Async.AwaitTask
     use response=response
     let! text=response.Content.ReadAsStringAsync(timeout.Token) |> Async.AwaitTask
     do! serving |> Async.AwaitTask
     return int response.StatusCode,text,database.Balance("a"),database.Counts
+}
+
+let request token body = async {
+    let database=store()
+    return! requestAgainst database token "POST" "/debit" body
 }
 
 [<Tests>]
@@ -133,5 +139,40 @@ let tests = testSequenced <| testList "Real wallet PostgreSQL and HTTP" [
         Expect.equal status 400 "bad input"
         Expect.equal (json.RootElement.GetProperty("error").GetString()) "invalid-request" "no implementation details exposed"
         Expect.equal counts (0L,0L) "no writes"
+    }
+    testCaseAsync "HTTP exact 1000.00 request limit accepted and persists reduced balance" <| async {
+        let database=storeWith 1500m
+        let! status,text,balance,counts=requestAgainst database true "POST" "/debit" "{\"reference\":\"L-1000\",\"wallet\":\"a\",\"amount\":1000.00}"
+        use json=JsonDocument.Parse(text)
+        Expect.equal status 200 "HTTP exact 1000.00 accepted"
+        Expect.equal (json.RootElement.GetProperty("status").GetString()) "accepted" "accepted wire status"
+        Expect.equal (json.RootElement.GetProperty("balance").GetDecimal()) 500m "remaining balance on wire"
+        Expect.equal (balance,counts) (500m,(1L,1L)) "persisted 500m balance and single outbox event"
+    }
+    testCaseAsync "HTTP above 1000.01 request limit returns 400 without writes" <| async {
+        let database=storeWith 1500m
+        let! status,text,balance,counts=requestAgainst database true "POST" "/debit" "{\"reference\":\"L-1000-01\",\"wallet\":\"a\",\"amount\":1000.01}"
+        use json=JsonDocument.Parse(text)
+        Expect.equal status 400 "HTTP above 1000.01 rejected"
+        Expect.isNonEmpty (json.RootElement.GetProperty("error").GetString()) "bounded error property returned while exact wording stays outside contract"
+        Expect.equal (balance,counts) (1500m,(0L,0L)) "no database writes"
+    }
+    testCaseAsync "HTTP identical replay returns 200 accepted wire contract with single debit" <| async {
+        let database=store()
+        let! s1,t1,b1,c1=requestAgainst database true "POST" "/debit" "{\"reference\":\"R-1\",\"wallet\":\"a\",\"amount\":3}"
+        let! s2,t2,b2,c2=requestAgainst database true "POST" "/debit" "{\"reference\":\" R-1 \",\"wallet\":\"a\",\"amount\":3}"
+        Expect.equal (s1,s2) (200,200) "both initial and replay return 200"
+        Expect.equal t1 t2 "identical wire payload on idempotent replay"
+        Expect.equal (b1,b2,c1,c2) (7m,7m,(1L,1L),(1L,1L)) "single persisted debit and outbox event"
+    }
+    testCaseAsync "HTTP conflicting replay returns 409 conflict wire contract without second debit" <| async {
+        let database=store()
+        let! s1,_,_,_=requestAgainst database true "POST" "/debit" "{\"reference\":\"C-1\",\"wallet\":\"a\",\"amount\":3}"
+        let! s2,t2,bA,counts=requestAgainst database true "POST" "/debit" "{\"reference\":\"C-1\",\"wallet\":\"b\",\"amount\":3}"
+        use json=JsonDocument.Parse(t2)
+        Expect.equal (s1,s2) (200,409) "conflicting wallet on existing reference returns HTTP 409"
+        Expect.equal (json.RootElement.GetProperty("status").GetString()) "conflict" "conflict wire status"
+        Expect.equal (json.RootElement.GetProperty("reference").GetString()) "C-1" "reference preserved on conflict"
+        Expect.equal (bA,database.Balance("b"),counts) (7m,10m,(1L,1L)) "neither wallet debited on conflict"
     }
 ]

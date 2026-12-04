@@ -43,6 +43,8 @@ jobs:
         run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- qualify --output artifacts/qualification
       - name: Execute isolated mutation probes
         run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- mutations --output artifacts/mutations
+      - name: Execute paired verification dogfood workflow
+        run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- dogfood --output artifacts/dogfood --development
       - name: Check final source integrity
         run: dotnet run --no-build --project eng/Playground.Tooling -c Release -- check-source
       - uses: actions/upload-artifact@v4

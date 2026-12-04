@@ -261,7 +261,10 @@
         {"id": "replay", "input": [10, 20, [["wallet", " op ", 3], ["wallet", "op", 3]]], "expected": "accepted:7,accepted:7"},
         {"id": "conflict", "input": [10, 20, [["wallet", "op", 3], ["wallet", "op", 4], ["other", "op", 3]]], "expected": "accepted:7,conflict,conflict"},
         {"id": "insufficient-replay", "input": [4, 20, [["wallet", "op", 5], ["wallet", "op", 5]]], "expected": "insufficient-funds,insufficient-funds"},
-        {"id": "validation", "input": [10, 20, [["wallet", " ", 3], ["wallet", "op", 0], ["wallet", "op", 1.001], ["wallet", "op", 21]]], "expected": "invalid-reference,invalid-amount,precision,limit-exceeded"}
+        {"id": "validation", "input": [10, 20, [["wallet", " ", 3], ["wallet", "op", 0], ["wallet", "op", 1.001], ["wallet", "op", 21]]], "expected": "invalid-reference,invalid-amount,precision,limit-exceeded"},
+        {"id": "request-below-limit", "input": [50, 20, [["wallet", "ref-19-99", 19.99]]], "expected": "accepted:30.01"},
+        {"id": "request-at-limit", "input": [50, 20, [["wallet", "ref-20-00", 20.00]]], "expected": "accepted:30"},
+        {"id": "request-above-limit", "input": [50, 20, [["wallet", "ref-20-01", 20.01]]], "expected": "limit-exceeded"}
       ]
     }
   ]

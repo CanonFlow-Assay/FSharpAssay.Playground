@@ -2,14 +2,20 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
+    <NoWarn>$(NoWarn);NU1608</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="ProcessRunner.fs" />
     <Compile Include="Workspace.fs" />
     <Compile Include="Package.fs" />
     <Compile Include="Postgres.fs" />
+    <Compile Include="FcsMetricsAndClones.fs" />
     <Compile Include="Qualification.fs" />
     <Compile Include="Mutations.fs" />
+    <Compile Include="Dogfood.fs" />
     <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FSharp.Compiler.Service" Version="43.13.404" />
   </ItemGroup>
 </Project>

@@ -122,7 +122,7 @@
     {
       "id": "enterprise-acceptance",
       "project": "tests/Playground.Acceptance/Playground.Acceptance.fsproj",
-      "minimumPassed": 31
+      "minimumPassed": 38
     },
     {
       "id": "functional-patterns",
@@ -132,17 +132,17 @@
     {
       "id": "real-wallet",
       "project": "tests/Wallet.Tests/Wallet.Tests.fsproj",
-      "minimumPassed": 22
+      "minimumPassed": 26
     },
     {
       "id": "decision-assist",
       "project": "tests/DecisionAssist.Tests/DecisionAssist.Tests.fsproj",
-      "minimumPassed": 17
+      "minimumPassed": 37
     },
     {
       "id": "native-parity",
       "project": "tests/Parity.Tests/Parity.Tests.fsproj",
-      "minimumPassed": 95
+      "minimumPassed": 106
     }
   ],
   "baseline": {

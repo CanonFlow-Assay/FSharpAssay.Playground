@@ -1,0 +1,12 @@
+{
+  "Coverlet": {
+    "Include": "[Wallet.Domain]*,[Parity.Domain]*",
+    "Exclude": "",
+    "ExcludeByAttribute": "",
+    "Format": "cobertura",
+    "UseSourceLink": false,
+    "IncludeTestAssembly": false,
+    "SkipAutoProps": false,
+    "DisableManagedInstrumentationRestore": false
+  }
+}

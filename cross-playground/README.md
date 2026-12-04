@@ -1,6 +1,6 @@
 # Native C# and F# sample parity
 
-Both playgrounds execute the same 95 cases across 28 sample groups using the
+Both playgrounds execute the same 98 cases across 28 sample groups using the
 [shared catalogue](native-cases.json). Each uses its own domain implementation.
 The C# counterparts use records, native unions, and exhaustive switches. The
 F# counterparts use discriminated unions, pattern matching, units of measure,
@@ -12,12 +12,17 @@ and immutable folds.
 | CsvHelper, Polly, inventory, EF, ExpenseGuard | Culture-aware field conversion, retry decisions, reservation and replay, persisted row validation, and expense thresholds |
 | Payment saga | Correlated partner replies, timeouts, late credit, sanctions holds, settlement, safe refunds, and conflicting evidence |
 | Enterprise samples | Airline, arangetram, banking, gatepass, hospital, kutcheri, layam, migration, mock drill, sangam, trading, urbanclub, webuy, wecar, and fintech wallet rules |
-| Functional patterns, wallet, Decision Assist | Accumulated validation, a pricing capability, debit replay and intent conflicts, and offline mutation advice |
+| Functional patterns, wallet, Decision Assist | Accumulated validation, a pricing capability, debit replay, intent conflicts, `WALLET-LIMIT-001` boundary state checks (`19.99`, `20.00`, `20.01`), and offline mutation advice |
 
 The catalogue links each group to the original sample. Both suites call the
 existing domain code where the source project has a matching entry point. Cases
 derived from SQL exercise native interpretations of the named constraints.
-Wallet replay covers decision semantics and the existing F# debit validation.
+Wallet replay covers decision semantics, unchanged balance on rejected debits,
+and the existing F# debit validation; eight paired requirement tests in each
+`Parity.Tests` suite add explicit `WALLET-LIMIT-001` state checks, bounded and
+seeded (`FsCheck` / deterministic LCG) command-history model verification,
+multi-wallet conservation checks, and counterexample shrinking with JSON
+persistence and replay (106 parity tests per repository).
 The C# offline mutation-advice counterpart pairs with the F# routing workflow.
 
 The shared cases establish behavior for these domain scenarios. Workflows with
